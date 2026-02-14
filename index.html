@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subway Surfers - Endless Runner</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Main Menu -->
+        <div id="mainMenu" class="menu">
+            <h1 class="game-title">SUBWAY<br>SURFERS</h1>
+            <div class="menu-buttons">
+                <button id="playButton" class="btn btn-primary">🎮 PLAY</button>
+                <button id="characterButton" class="btn btn-secondary">👤 CHARACTERS</button>
+                <button id="settingsButton" class="btn btn-secondary">⚙️ SETTINGS</button>
+            </div>
+            <div class="high-score">HIGH SCORE: <span id="highScoreDisplay">0</span></div>
+        </div>
+
+        <!-- Character Selection -->
+        <div id="characterMenu" class="menu hidden">
+            <h2>SELECT CHARACTER</h2>
+            <div class="character-grid">
+                <div class="character-card active" data-character="0">
+                    <div class="character-preview" style="background: #FF1493;">JAKE</div>
+                    <p>Classic Runner</p>
+                </div>
+                <div class="character-card" data-character="1">
+                    <div class="character-preview" style="background: #00BFFF;">TRICKY</div>
+                    <p>Speed Skater</p>
+                </div>
+                <div class="character-card" data-character="2">
+                    <div class="character-preview" style="background: #32CD32;">FRESH</div>
+                    <p>Cool Kid</p>
+                </div>
+                <div class="character-card locked" data-character="3">
+                    <div class="character-preview" style="background: #FF6347;">🔒</div>
+                    <p>Unlock: 5000 coins</p>
+                </div>
+            </div>
+            <button id="backFromCharacter" class="btn btn-secondary">← BACK</button>
+        </div>
+
+        <!-- Settings Menu -->
+        <div id="settingsMenu" class="menu hidden">
+            <h2>SETTINGS</h2>
+            <div class="settings-options">
+                <div class="setting-item">
+                    <label>Music Volume</label>
+                    <input type="range" id="musicVolume" min="0" max="100" value="70">
+                    <span id="musicVolumeValue">70%</span>
+                </div>
+                <div class="setting-item">
+                    <label>SFX Volume</label>
+                    <input type="range" id="sfxVolume" min="0" max="100" value="80">
+                    <span id="sfxVolumeValue">80%</span>
+                </div>
+                <div class="setting-item">
+                    <label>Controls</label>
+                    <select id="controlType">
+                        <option value="keyboard">Keyboard (Arrow Keys)</option>
+                        <option value="wasd">WASD Keys</option>
+                    </select>
+                </div>
+            </div>
+            <button id="backFromSettings" class="btn btn-secondary">← BACK</button>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="hidden">
+            <div class="hud-top">
+                <div class="score-display">
+                    <span class="label">SCORE</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="coins-display">
+                    <span class="coin-icon">🪙</span>
+                    <span id="coins">0</span>
+                </div>
+                <div class="distance-display">
+                    <span class="label">DISTANCE</span>
+                    <span id="distance">0m</span>
+                </div>
+            </div>
+            <div class="powerup-display" id="powerupDisplay"></div>
+            <button id="pauseButton" class="btn-pause">⏸</button>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pauseMenu" class="menu overlay hidden">
+            <h2>PAUSED</h2>
+            <div class="menu-buttons">
+                <button id="resumeButton" class="btn btn-primary">▶ RESUME</button>
+                <button id="restartButton" class="btn btn-secondary">🔄 RESTART</button>
+                <button id="quitButton" class="btn btn-secondary">🏠 MAIN MENU</button>
+            </div>
+        </div>
+
+        <!-- Game Over Menu -->
+        <div id="gameOverMenu" class="menu overlay hidden">
+            <h2>GAME OVER</h2>
+            <div class="game-over-stats">
+                <div class="stat">
+                    <span class="stat-label">FINAL SCORE</span>
+                    <span class="stat-value" id="finalScore">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">COINS COLLECTED</span>
+                    <span class="stat-value" id="finalCoins">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">DISTANCE</span>
+                    <span class="stat-value" id="finalDistance">0m</span>
+                </div>
+                <div id="newHighScore" class="new-high-score hidden">🎉 NEW HIGH SCORE! 🎉</div>
+            </div>
+            <div class="menu-buttons">
+                <button id="playAgainButton" class="btn btn-primary">🎮 PLAY AGAIN</button>
+                <button id="mainMenuButton" class="btn btn-secondary">🏠 MAIN MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

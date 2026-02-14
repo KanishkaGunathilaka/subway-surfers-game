@@ -1,0 +1,76 @@
+.hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  z-index: 5;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.score-display, .coins-display, .distance-display {
+  background: rgba(0, 0, 0, 0.7);
+  padding: 10px 20px;
+  border-radius: 25px;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.label {
+  font-size: 12px;
+  margin-right: 10px;
+  color: #FFD700;
+}
+
+.coin-icon {
+  font-size: 24px;
+  margin-right: 5px;
+}
+
+.powerup-display {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 215, 0, 0.9);
+  padding: 10px 30px;
+  border-radius: 25px;
+  color: #000;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.powerup-display.active {
+  animation: powerupPulse 0.5s infinite;
+}
+
+@keyframes powerupPulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.1); }
+}
+
+.btn-pause {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.btn-pause:hover {
+  background: rgba(255, 20, 147, 0.8);
+  transform: scale(1.1);
+}

@@ -1,0 +1,11 @@
+.pause-menu {
+  background: rgba(0, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.pause-menu h2 {
+  font-size: 48px;
+  color: white;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  margin-bottom: 30px;
+}

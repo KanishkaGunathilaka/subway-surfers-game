@@ -1,0 +1,55 @@
+.settings-menu {
+  background: linear-gradient(135deg, #FF1493 0%, #00BFFF 50%, #32CD32 100%);
+}
+
+.settings-menu h2 {
+  font-size: 48px;
+  color: white;
+  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  margin-bottom: 30px;
+}
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.setting-item {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.setting-item label {
+  color: white;
+  font-size: 18px;
+  min-width: 130px;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.setting-item input[type="range"] {
+  flex: 1;
+  height: 8px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.3);
+  outline: none;
+}
+
+.setting-item select {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  font-size: 16px;
+}
+
+.setting-item span {
+  color: white;
+  font-size: 16px;
+  min-width: 50px;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
