@@ -25,7 +25,22 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
     canvas.width = 800;
     canvas.height = 600;
 
-    // Character colors based on selection
+    // Load images
+    const playerImage = new Image();
+    playerImage.src = require('../assets/main_car.png');
+    
+    const obstacleImages = [
+      require('../assets/car2.png'),
+      require('../assets/car3.png'),
+      require('../assets/car4.png'),
+      require('../assets/car5.png')
+    ].map(src => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+
+    // Character colors based on selection (kept for backwards compatibility)
     const characterColors = ['#FF1493', '#00BFFF', '#32CD32', '#FF6347'];
 
     // Game state
@@ -33,13 +48,14 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
       player: {
         x: 400,
         y: 450,
-        width: 40,
-        height: 60,
+        width: 80,
+        height: 84,
         lane: 1, // 0: left, 1: center, 2: right
         isJumping: false,
         isSliding: false,
         jumpVelocity: 0,
-        color: characterColors[selectedCharacter]
+        color: characterColors[selectedCharacter],
+        image: playerImage
       },
       obstacles: [],
       coins: [],
@@ -99,9 +115,10 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
       game.obstacles.push({
         x: lanes[lane],
         y: -50,
-        width: 40,
-        height: 60,
-        lane: lane
+        width: 80,
+        height: 84,
+        lane: lane,
+        image: obstacleImages[Math.floor(Math.random() * obstacleImages.length)]
       });
     };
 
@@ -144,34 +161,21 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
     // Draw player
     const drawPlayer = () => {
       const p = game.player;
-      ctx.fillStyle = p.color;
-      
-      if (p.isSliding) {
-        // Draw sliding (shorter rectangle)
-        ctx.fillRect(p.x - 20, p.y + 30, p.width, p.height / 2);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(p.x - 15, p.y + 35, 10, 10); // Eyes
-        ctx.fillRect(p.x + 5, p.y + 35, 10, 10);
-      } else {
-        // Draw standing/jumping
-        ctx.fillRect(p.x - 20, p.y, p.width, p.height);
-        // Simple face
-        ctx.fillStyle = '#000';
-        ctx.fillRect(p.x - 10, p.y + 15, 8, 8); // Eyes
-        ctx.fillRect(p.x + 2, p.y + 15, 8, 8);
-        ctx.fillStyle = '#FFF';
-        ctx.fillRect(p.x - 8, p.y + 35, 16, 5); // Smile
+      if (p.image && p.image.complete) {
+        if (p.isSliding) {
+          ctx.drawImage(p.image, p.x - 40, p.y + 30, p.width, p.height / 2);
+        } else {
+          ctx.drawImage(p.image, p.x - 40, p.y, p.width, p.height);
+        }
       }
     };
 
     // Draw obstacles
     const drawObstacles = () => {
-      ctx.fillStyle = '#8B0000';
       game.obstacles.forEach(obs => {
-        ctx.fillRect(obs.x - 20, obs.y, obs.width, obs.height);
-        ctx.fillStyle = '#000';
-        ctx.fillRect(obs.x - 15, obs.y + 5, 30, 5); // Stripe
-        ctx.fillStyle = '#8B0000';
+        if (obs.image && obs.image.complete) {
+          ctx.drawImage(obs.image, obs.x - 40, obs.y, obs.width, obs.height);
+        }
       });
     };
 
