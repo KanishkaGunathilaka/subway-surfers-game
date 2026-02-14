@@ -65,6 +65,7 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
       distance: 0,
       speed: 5,
       gameOver: false,
+      isPaused: false,
       activePowerup: null,
       powerupTimer: 0,
       obstacleTimer: 0,
@@ -83,6 +84,16 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
     const handleKeyDown = (e) => {
       const game = gameRef.current;
       if (!game || !isPlayingRef.current || game.gameOver) return;
+
+      // Handle pause/resume with spacebar
+      if (e.code === 'Space') {
+        game.isPaused = !game.isPaused;
+        e.preventDefault();
+        return;
+      }
+
+      // Skip other controls if paused
+      if (game.isPaused) return;
 
       const controls = settingsRef.current.controlType === 'wasd' 
         ? { left: 'a', right: 'd', up: 'w', down: 's' }
@@ -246,6 +257,25 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
       ctx.fillRect(650, 150, 100, 350);
     };
 
+    // Draw pause overlay
+    const drawPauseOverlay = () => {
+      if (game.isPaused) {
+        // Semi-transparent overlay
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.fillRect(0, 0, 800, 600);
+        
+        // PAUSED text
+        ctx.fillStyle = '#FFF';
+        ctx.font = 'bold 60px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAUSED', 400, 250);
+        
+        // Resume instruction
+        ctx.font = '24px Arial';
+        ctx.fillText('Press SPACE to Resume', 400, 320);
+      }
+    };
+
     // Game loop
     const gameLoop = () => {
       if (!isPlayingRef.current) {
@@ -261,108 +291,114 @@ const GameCanvas = ({ isPlaying, selectedCharacter, settings, onGameOver, onStat
       // Draw background
       drawBackground();
 
-      // Update player position
-      game.player.x = lanes[game.player.lane];
+      // Skip game updates if paused
+      if (!game.isPaused) {
+        // Update player position
+        game.player.x = lanes[game.player.lane];
 
-      // Handle jumping
-      if (game.player.isJumping) {
-        game.player.jumpVelocity += GRAVITY;
-        game.player.y += game.player.jumpVelocity;
+        // Handle jumping
+        if (game.player.isJumping) {
+          game.player.jumpVelocity += GRAVITY;
+          game.player.y += game.player.jumpVelocity;
 
-        if (game.player.y >= GROUND_Y) {
-          game.player.y = GROUND_Y;
-          game.player.isJumping = false;
-          game.player.jumpVelocity = 0;
-        }
-      }
-
-      // Update obstacles
-      game.obstacleTimer++;
-      if (game.obstacleTimer > 60) {
-        spawnObstacle();
-        game.obstacleTimer = 0;
-      }
-
-      game.obstacles = game.obstacles.filter(obs => {
-        obs.y += game.speed;
-        
-        // Check collision with player
-        if (checkCollision(game.player, obs) && !game.player.isJumping) {
-          game.gameOver = true;
-          onGameOver({
-            score: game.score,
-            coins: game.coinsCollected,
-            distance: Math.floor(game.distance)
-          });
-          return false;
+          if (game.player.y >= GROUND_Y) {
+            game.player.y = GROUND_Y;
+            game.player.isJumping = false;
+            game.player.jumpVelocity = 0;
+          }
         }
 
-        return obs.y < 650;
-      });
-
-      // Update coins
-      game.coinTimer++;
-      if (game.coinTimer > 30) {
-        spawnCoin();
-        game.coinTimer = 0;
-      }
-
-      game.coins = game.coins.filter(coin => {
-        coin.y += game.speed;
-
-        // Check collision with player
-        if (checkCollision(game.player, coin)) {
-          game.coinsCollected = (game.coinsCollected || 0) + 1;
-          game.score += 10;
-          return false;
+        // Update obstacles
+        game.obstacleTimer++;
+        if (game.obstacleTimer > 60) {
+          spawnObstacle();
+          game.obstacleTimer = 0;
         }
 
-        return coin.y < 650;
-      });
+        game.obstacles = game.obstacles.filter(obs => {
+          obs.y += game.speed;
+          
+          // Check collision with player
+          if (checkCollision(game.player, obs) && !game.player.isJumping) {
+            game.gameOver = true;
+            onGameOver({
+              score: game.score,
+              coins: game.coinsCollected,
+              distance: Math.floor(game.distance)
+            });
+            return false;
+          }
 
-      // Update powerups
-      game.powerupSpawnTimer++;
-      if (game.powerupSpawnTimer > 300) {
-        spawnPowerup();
-        game.powerupSpawnTimer = 0;
-      }
+          return obs.y < 650;
+        });
 
-      game.powerups = game.powerups.filter(powerup => {
-        powerup.y += game.speed;
-
-        // Check collision with player
-        if (checkCollision(game.player, powerup)) {
-          game.activePowerup = powerup.type;
-          game.powerupTimer = 300; // 5 seconds at 60fps
-          onPowerupChange({ name: powerup.type.toUpperCase(), timeLeft: 5 });
-          return false;
+        // Update coins
+        game.coinTimer++;
+        if (game.coinTimer > 30) {
+          spawnCoin();
+          game.coinTimer = 0;
         }
 
-        return powerup.y < 650;
-      });
+        game.coins = game.coins.filter(coin => {
+          coin.y += game.speed;
 
-      // Update powerup timer
-      if (game.powerupTimer > 0) {
-        game.powerupTimer--;
-        const timeLeft = Math.ceil(game.powerupTimer / 60);
-        onPowerupChange({ name: game.activePowerup.toUpperCase(), timeLeft });
-        
-        if (game.powerupTimer === 0) {
-          game.activePowerup = null;
-          onPowerupChange(null);
+          // Check collision with player
+          if (checkCollision(game.player, coin)) {
+            game.coinsCollected = (game.coinsCollected || 0) + 1;
+            game.score += 10;
+            return false;
+          }
+
+          return coin.y < 650;
+        });
+
+        // Update powerups
+        game.powerupSpawnTimer++;
+        if (game.powerupSpawnTimer > 300) {
+          spawnPowerup();
+          game.powerupSpawnTimer = 0;
         }
-      }
 
-      // Update score and distance
-      game.score += 1;
-      game.distance += 0.1;
-      game.speed = Math.min(5 + game.distance / 500, 12);
+        game.powerups = game.powerups.filter(powerup => {
+          powerup.y += game.speed;
+
+          // Check collision with player
+          if (checkCollision(game.player, powerup)) {
+            game.activePowerup = powerup.type;
+            game.powerupTimer = 300; // 5 seconds at 60fps
+            onPowerupChange({ name: powerup.type.toUpperCase(), timeLeft: 5 });
+            return false;
+          }
+
+          return powerup.y < 650;
+        });
+
+        // Update powerup timer
+        if (game.powerupTimer > 0) {
+          game.powerupTimer--;
+          const timeLeft = Math.ceil(game.powerupTimer / 60);
+          onPowerupChange({ name: game.activePowerup.toUpperCase(), timeLeft });
+          
+          if (game.powerupTimer === 0) {
+            game.activePowerup = null;
+            onPowerupChange(null);
+          }
+        }
+
+        // Update score and distance
+        game.score += 1;
+        game.distance += 0.1;
+        game.speed = Math.min(5 + game.distance / 500, 12);
+      }
 
       // Draw everything
       drawObstacles();
       drawCoins();
       drawPowerups();
       drawPlayer();
+
+      // Draw pause overlay if paused
+      drawPauseOverlay();
 
       // Update stats
       onStatsUpdate({
